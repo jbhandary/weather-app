@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to bottom right, #74ebd5, #ACB6E5);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      padding: 30px;
+      width: 350px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #444;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      width: 70%;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-left: 10px;
+      border: none;
+      background-color: #4A90E2;
+      color: white;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #357ABD;
+    }
+
+    .result {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .error {
+      color: red;
+      margin-top: 15px;
+    }
+
+    .loader {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤️ Weather App</h1>
+    <input type="text" id="locationInput" placeholder="Enter location..." />
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="loader" id="loader" style="display:none;">Fetching weather...</div>
+    <div class="result" id="result"></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const location = document.getElementById('locationInput').value.trim();
+      const resultDiv = document.getElementById('result');
+      const errorDiv = document.getElementById('error');
+      const loader = document.getElementById('loader');
+
+      resultDiv.textContent = '';
+      errorDiv.textContent = '';
+
+      if (!location) {
+        errorDiv.textContent = 'Please enter a location.';
+        return;
+      }
+
+      loader.style.display = 'block';
+      try {
+        const response = await fetch(`http://api.weatherapi.com/v1/current.json?key=24fefb28b26c4edaad871321252706&q=${location}&aqi=yes`);
+        const data = await response.json();
+
+        loader.style.display = 'none';
+
+        if (data.error) {
+          errorDiv.textContent = data.error.message;
+          return;
+        }
+
+        const temp = data.current.temp_c;
+        const condition = data.current.condition.text;
+        const icon = data.current.condition.icon;
+
+        resultDiv.innerHTML = `
+          <h2>${data.location.name}, ${data.location.country}</h2>
+          <img src="${icon}" alt="Weather icon">
+          <p><strong>${temp}°C</strong> - ${condition}</p>
+        `;
+      } catch (err) {
+        loader.style.display = 'none';
+        errorDiv.textContent = 'Unable to fetch weather data. Please try again.';
+      }
+    }
+  </script>
+</body>
+</html>
